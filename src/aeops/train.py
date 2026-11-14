@@ -10,11 +10,13 @@ import json
 from pathlib import Path
 
 import keras
+import mlflow
 import tensorflow as tf
 
-from aeops.config import load_params
+from aeops.config import flatten, load_params
 from aeops.data import load_split
 from aeops.model import build_autoencoder, make_loss
+from aeops.tracking import lineage_tags, setup_mlflow
 
 MODEL_FILE = "autoencoder.keras"
 
@@ -41,7 +43,7 @@ def make_dataset(x, batch_size: int, augment: bool, seed: int, shuffle: bool = T
     return ds.map(lambda b: (b, b)).prefetch(tf.data.AUTOTUNE)
 
 
-def train(params: dict, out_dir: str | Path = "models") -> dict:
+def train(params: dict, out_dir: str | Path = "models", run_name: str | None = None, nested: bool = False) -> dict:
     set_seeds(params["seed"])
     d, m, t = params["data"], params["model"], params["train"]
     train_x = load_split(d["processed_dir"], "train")["x"]
@@ -56,19 +58,29 @@ def train(params: dict, out_dir: str | Path = "models") -> dict:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    history = model.fit(
-        make_dataset(train_x, t["batch_size"], t["augment"], params["seed"]),
-        validation_data=make_dataset(val_x, t["batch_size"], False, params["seed"], shuffle=False),
-        epochs=t["epochs"],
-        shuffle=False,  # el barajado ya lo hace tf.data (make_dataset), con semilla
-        callbacks=[keras.callbacks.EarlyStopping(patience=t["patience"], restore_best_weights=True)],
-        verbose=2,
-    )
+    run_name = run_name or f"{d['category']}_{t['loss']}_lat{m['latent_dim']}"
+    setup_mlflow(params)
+    mlflow.keras.autolog(log_models=False)  # curvas por época, optimizador, resumen del modelo
+    with mlflow.start_run(run_name=run_name, nested=nested) as run:
+        mlflow.set_tags(lineage_tags(params))
+        mlflow.log_params(flatten(params))
 
-    model_path = out_dir / MODEL_FILE
-    model.save(model_path)
+        history = model.fit(
+            make_dataset(train_x, t["batch_size"], t["augment"], params["seed"]),
+            validation_data=make_dataset(val_x, t["batch_size"], False, params["seed"], shuffle=False),
+            epochs=t["epochs"],
+            shuffle=False,  # el barajado ya lo hace tf.data (make_dataset), con semilla
+            callbacks=[keras.callbacks.EarlyStopping(patience=t["patience"], restore_best_weights=True)],
+            verbose=2,
+        )
+
+        model_path = out_dir / MODEL_FILE
+        model.save(model_path)
+        mlflow.log_artifact(str(model_path), artifact_path="keras")
+        (out_dir / "run_id.txt").write_text(run.info.run_id)
 
     result = {
+        "run_id": run.info.run_id,
         "epochs_trained": len(history.history["loss"]),
         "best_val_loss": float(min(history.history["val_loss"])),
         "model_path": str(model_path),
@@ -83,8 +95,9 @@ def main() -> None:
     parser.add_argument("--params", default="params.yaml")
     parser.add_argument("--set", nargs="*", default=[], help="p.ej. train.loss=mse model.latent_dim=64")
     parser.add_argument("--out-dir", default="models")
+    parser.add_argument("--run-name", default=None)
     args = parser.parse_args()
-    train(load_params(args.params, args.set), args.out_dir)
+    train(load_params(args.params, args.set), args.out_dir, args.run_name)
 
 
 if __name__ == "__main__":

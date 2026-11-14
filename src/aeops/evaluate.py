@@ -15,12 +15,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import mlflow  # noqa: E402
 import numpy as np  # noqa: E402
 from sklearn.metrics import f1_score, precision_recall_curve, precision_score, recall_score, roc_auc_score, roc_curve  # noqa: E402
 
 from aeops.config import load_params  # noqa: E402
 from aeops.data import load_split  # noqa: E402
 from aeops.scoring import input_stats, score_images  # noqa: E402
+from aeops.tracking import setup_mlflow  # noqa: E402
 from aeops.train import MODEL_FILE  # noqa: E402
 
 
@@ -98,7 +100,7 @@ def _figures(fig_dir: Path, split: dict, recon, maps, scores, threshold: float) 
     return paths
 
 
-def evaluate(params: dict, model_dir: str | Path = "models", report_dir: str | Path = "reports") -> dict:
+def evaluate(params: dict, model_dir: str | Path = "models", report_dir: str | Path = "reports", run_id: str | None = None) -> dict:
     model_dir, report_dir = Path(model_dir), Path(report_dir)
     d, score_cfg = params["data"], params["score"]
     model = keras.models.load_model(model_dir / MODEL_FILE, compile=False)
@@ -140,7 +142,16 @@ def evaluate(params: dict, model_dir: str | Path = "models", report_dir: str | P
 
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    _figures(report_dir / "figures", test, test_recon, test_maps, test_scores, threshold)
+    figures = _figures(report_dir / "figures", test, test_recon, test_maps, test_scores, threshold)
+
+    # Registrar en el MISMO run de MLflow que el entrenamiento
+    setup_mlflow(params)
+    run_id = run_id or (model_dir / "run_id.txt").read_text().strip()
+    with mlflow.start_run(run_id=run_id, nested=mlflow.active_run() is not None):
+        mlflow.log_metrics(metrics)
+        for fig in figures:
+            mlflow.log_artifact(str(fig), artifact_path="figuras")
+        mlflow.log_artifact(str(model_dir / "threshold.json"), artifact_path="keras")
 
     print(json.dumps(metrics, indent=2))
     return metrics
