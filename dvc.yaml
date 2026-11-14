@@ -1,0 +1,50 @@
+# Pipeline reproducible:  dvc repro
+# DVC solo vuelve a ejecutar una etapa si cambian sus dependencias (código,
+# datos o parámetros). `dvc dag` dibuja el grafo.
+stages:
+  prepare:
+    cmd: python -m aeops.data
+    deps:
+      - src/aeops/data.py
+      - data/raw/${data.category}
+    params:
+      - seed
+      - data
+    outs:
+      - data/processed
+
+  train:
+    cmd: python -m aeops.train
+    deps:
+      - src/aeops/train.py
+      - src/aeops/model.py
+      - data/processed
+    params:
+      - seed
+      - model
+      - train
+    outs:
+      - models/autoencoder.keras
+      - models/run_id.txt:
+          cache: false
+      - models/train_summary.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m aeops.evaluate
+    deps:
+      - src/aeops/evaluate.py
+      - src/aeops/scoring.py
+      - models/autoencoder.keras
+      - data/processed
+    params:
+      - score
+      - threshold
+    outs:
+      - models/threshold.json:
+          cache: false
+      - models/reference.json
+      - reports/figures
+    metrics:
+      - reports/metrics.json:
+          cache: false
