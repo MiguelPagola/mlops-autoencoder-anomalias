@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# Configuración única del proyecto.
+# DVC lee este fichero (dvc.yaml -> params) y el código también (aeops.config).
+# Cambiar un valor aquí == cambiar el experimento. Nada de "números mágicos"
+# escondidos en el código.
+# ---------------------------------------------------------------------------
+seed: 42
+
+data:
+  category: bottle            # clase de MVTec AD
+  raw_dir: data/raw           # data/raw/<category>/{train,test,ground_truth}
+  processed_dir: data/processed
+  image_size: 128             # las imágenes se redimensionan a image_size x image_size
+  val_normal_fraction: 0.15   # parte de train/good reservada (early stopping + umbral por percentil)
+  val_fraction: 0.5           # parte del test oficial usada como validación (umbral F1)
+
+model:
+  base_filters: 32            # filtros de la primera capa; se duplican en cada bloque
+  depth: 4                    # nº de bloques de reducción (128 -> 8 con depth=4)
+  latent_dim: 128             # tamaño del cuello de botella
+  batch_norm: false           # con pocos datos, BatchNorm vuelve inestable la validación
+
+train:
+  epochs: 100
+  batch_size: 16
+  learning_rate: 0.001
+  loss: mse_ssim              # mse | ssim | mse_ssim
+  ssim_weight: 0.5            # peso de SSIM cuando loss = mse_ssim
+  augment: false              # volteos/rotaciones: en MVTec EMPEORAN (la luz siempre viene del mismo lado)
+  patience: 15                # early stopping sobre val_normal
+
+score:
+  map: l2                     # l2 | ssim  -> cómo se calcula el mapa de error
+  smoothing_sigma: 4.0        # suavizado gaussiano del mapa (en píxeles)
+  reduction: p99              # max | p99 | mean -> de mapa a puntuación por imagen
+
+threshold:
+  method: f1_val              # f1_val (usa anomalías de validación) | percentile (solo normales)
+  percentile: 95              # solo si method = percentile
+
+quality_gate:                 # mínimos para que un modelo pueda pasar a producción
+  min_image_auroc: 0.85       # con MVTec bottle se obtiene ~0.92 (test de 42 imágenes: hay varianza)
+  min_f1: 0.75                # ~0.88
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: autoencoder-bottle
+  registered_model: aeops-bottle

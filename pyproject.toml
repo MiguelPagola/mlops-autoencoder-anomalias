@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aeops"
+version = "1.0.0"
+description = "Clase práctica de MLOps: autoencoder convolucional para detección de anomalías (MVTec AD)"
+requires-python = ">=3.11,<3.14"
+# Las dependencias exactas están en requirements.txt (entorno de desarrollo)
+# y requirements-serving.txt (imagen Docker de la API).
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+]
