@@ -1,0 +1,10 @@
+{
+  "image_size": 128,
+  "score": {
+    "map": "l2",
+    "smoothing_sigma": 4.0,
+    "reduction": "p99"
+  },
+  "threshold": 0.0058,
+  "threshold_method": "f1_val"
+}

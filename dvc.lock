@@ -1,0 +1,122 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m aeops.data
+    deps:
+    - path: data/raw/bottle
+      hash: md5
+      md5: 55bf7b81c5d0436186845464c825673b.dir
+      size: 156570806
+      nfiles: 357
+    - path: src/aeops/data.py
+      hash: md5
+      md5: ab371aa14321be30c5423302c725eda4
+      size: 7151
+    params:
+      params.yaml:
+        data:
+          category: bottle
+          raw_dir: data/raw
+          processed_dir: data/processed
+          image_size: 128
+          val_normal_fraction: 0.15
+          val_fraction: 0.5
+        seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
+      size: 62241494
+      nfiles: 5
+  train:
+    cmd: python -m aeops.train
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
+      size: 62241494
+      nfiles: 5
+    - path: src/aeops/model.py
+      hash: md5
+      md5: 1dc555e3e47045a7b4cf30229e6972e9
+      size: 2904
+    - path: src/aeops/train.py
+      hash: md5
+      md5: ba2436fae8dda74020aeeaa95846c350
+      size: 4056
+    params:
+      params.yaml:
+        model:
+          base_filters: 32
+          depth: 4
+          latent_dim: 128
+          batch_norm: false
+        seed: 42
+        train:
+          epochs: 100
+          batch_size: 16
+          learning_rate: 0.001
+          loss: mse_ssim
+          ssim_weight: 0.5
+          augment: false
+          patience: 15
+    outs:
+    - path: models/autoencoder.keras
+      hash: md5
+      md5: ec24fa041f33443de34a049e456ad9a0
+      size: 67375499
+    - path: models/run_id.txt
+      hash: md5
+      md5: df54daaaa6b7641ac055305e40d820ce
+      size: 32
+    - path: models/train_summary.json
+      hash: md5
+      md5: 5b418c60f5f83026e7d2aff2782a1355
+      size: 165
+  evaluate:
+    cmd: python -m aeops.evaluate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
+      size: 62241494
+      nfiles: 5
+    - path: models/autoencoder.keras
+      hash: md5
+      md5: ec24fa041f33443de34a049e456ad9a0
+      size: 67375499
+    - path: src/aeops/evaluate.py
+      hash: md5
+      md5: eef175ff576a73084a397959ab036e00
+      size: 7311
+    - path: src/aeops/scoring.py
+      hash: md5
+      md5: 4e0894d70c7bb3aa1d9210dfa3e661a6
+      size: 3135
+    params:
+      params.yaml:
+        score:
+          map: l2
+          smoothing_sigma: 4.0
+          reduction: p99
+        threshold:
+          method: f1_val
+          percentile: 95
+    outs:
+    - path: models/reference.json
+      hash: md5
+      md5: b9bdd00ff0d05db5d7d7f784ee1aac7a
+      size: 2780
+    - path: models/threshold.json
+      hash: md5
+      md5: dbcc550183db5a8490a75461e881aac7
+      size: 173
+    - path: reports/figures
+      hash: md5
+      md5: 7c142bc920c4c0f078c49aeb6c7d335a.dir
+      size: 682070
+      nfiles: 3
+    - path: reports/metrics.json
+      hash: md5
+      md5: fbd2ab2b61fe1f11ae2b17bb25bc7a33
+      size: 219

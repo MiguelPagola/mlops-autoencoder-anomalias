@@ -1,0 +1,10 @@
+{
+  "val_image_auroc": 0.9839,
+  "test_image_auroc": 0.9656,
+  "test_pixel_auroc": 0.936,
+  "test_f1": 0.9153,
+  "test_precision": 1.0,
+  "test_recall": 0.8438,
+  "test_accuracy": 0.881,
+  "threshold": 0.0058
+}
