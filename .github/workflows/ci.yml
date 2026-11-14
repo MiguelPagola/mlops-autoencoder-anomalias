@@ -1,0 +1,48 @@
+# Integración continua: en cada push y pull request
+#   1) tests   -> el código funciona (datos sintéticos, sin MVTec ni GPU)
+#   2) quality -> las métricas del modelo versionado (reports/metrics.json) superan los mínimos
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: |
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+      - name: Tests
+        env:
+          TF_CPP_MIN_LOG_LEVEL: "2"
+        run: pytest -v
+
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar (solo lo necesario para leer métricas)
+        run: |
+          pip install pyyaml==6.0.3
+          pip install -e . --no-deps
+      - name: Quality gate
+        run: |
+          if [ ! -f reports/metrics.json ]; then
+            echo "::warning::Aún no hay reports/metrics.json (ejecuta 'dvc repro' y haz commit)"
+            exit 0
+          fi
+          python -m aeops.quality
