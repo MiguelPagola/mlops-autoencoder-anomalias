@@ -1,0 +1,14 @@
+# Solo lo necesario para SERVIR el modelo (imagen Docker de la API).
+# Sin DVC, sin el servidor de MLflow, sin pytest: imagen más pequeña y con menos superficie de ataque.
+tensorflow-cpu==2.21.0
+keras==3.15.1
+numpy==2.5.4
+scipy==1.18.1
+pillow==13.0.0
+pandas==3.1.1
+matplotlib==3.11.2
+pyyaml==6.0.3
+mlflow-skinny==3.18.0
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.33

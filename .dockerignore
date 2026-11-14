@@ -1,0 +1,8 @@
+# Lista blanca: solo entra en la imagen lo imprescindible
+*
+!requirements-serving.txt
+!pyproject.toml
+!src/
+!serving_model/
+**/__pycache__
+**/*.pyc
