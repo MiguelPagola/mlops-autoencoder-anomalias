@@ -1,0 +1,4 @@
+# Scripts de Windows con fin de línea CRLF; el resto, LF
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh  text eol=lf

@@ -1,0 +1,25 @@
+# Los datos brutos los versiona DVC (dvc add data/raw/<clase>), NO Git.
+# Clases de MVTec AD
+/bottle
+/cable
+/capsule
+/carpet
+/grid
+/hazelnut
+/leather
+/metal_nut
+/pill
+/screw
+/tile
+/toothbrush
+/transistor
+/wood
+/zipper
+# Ficheros de la descarga (web oficial o Kaggle)
+/archive.zip
+/mvtec_anomaly_detection.tar.xz
+/*.tar.xz
+/license.txt
+/readme.txt
+# Datos sintéticos de prueba
+/synthetic

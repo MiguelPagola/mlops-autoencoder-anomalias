@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Datos y artefactos: los versiona DVC, no Git (data/raw tiene su propio .gitignore)
+/data/processed/
+/models/autoencoder.keras
+/models/reference.json
+/reports/figures
+/reports/monitoring
+
+# MLflow (base de datos y artefactos locales)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Servicio
+serving_model/
+logs/
+
+# Script inicial (bloque 0)
+legacy/*.keras
+legacy/*.png
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Registro del instalador de Windows
+instalacion.log
