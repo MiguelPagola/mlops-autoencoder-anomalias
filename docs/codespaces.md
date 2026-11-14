@@ -20,11 +20,11 @@ Las cuentas personales gratuitas de GitHub incluyen cada mes **120 horas-núcleo
    pytest -q            # deben pasar todos los tests
    docker --version
    ```
-5. **Sube los datos**: arrastra `bottle.tar.xz` desde tu ordenador al explorador de archivos de VS Code (panel izquierdo, a la raíz del proyecto) y ejecuta:
+5. **Sube los datos.** Descarga `mvtec_bottle.zip` del SharePoint del curso a tu ordenador. Arrástralo al explorador de archivos de VS Code (panel izquierdo, raíz del proyecto); con 150 MB tarda un minuto. Después ejecuta:
    ```bash
-   python scripts/descargar_mvtec.py --archivo bottle.tar.xz && rm bottle.tar.xz
+   python scripts/descargar_mvtec.py --archivo mvtec_bottle.zip && rm mvtec_bottle.zip
    ```
-   Si tienes un enlace directo al fichero, usa `--url <enlace>`. Sin MVTec, `python -m aeops.synthetic --out data/raw --category bottle`.
+   Fuera del curso, usa `bottle.tar.xz` de la web oficial de MVTec. Sin datos reales, `python -m aeops.synthetic --out data/raw --category bottle`.
 
 ## Puertos: MLflow y la API
 

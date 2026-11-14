@@ -2,6 +2,7 @@
 
 ## Antes de clase (una vez)
 
+0. **Datos para los alumnos:** sube `mvtec_bottle.zip` al SharePoint del curso. Está en Documentos e incluye `license.txt` (CC BY-NC-SA: hay que citar y no se permite uso comercial). Contiene exactamente los mismos ficheros que tu `data/raw/bottle`. Así, cuando un alumno haga `dvc add data/raw/bottle`, obtendrá el mismo `bottle.dvc` que tú, porque DVC calcula el hash a partir del contenido. Es una buena forma de enseñar que la versión de los datos es comprobable.
 1. **Publicar el repositorio en GitHub** (con las etiquetas `bloque-0` … `bloque-6`):
    ```bash
    git remote add origin https://github.com/<usuario>/mlops-autoencoder-anomalias.git
@@ -9,7 +10,7 @@
    ```
    Para que los alumnos puedan hacer *fork*, el repositorio debe ser público o estar en una organización a la que tengan acceso.
 2. **Crear tu Codespace** y comprobar que `pytest` pasa y que `docker --version` responde.
-3. **Primera ejecución con MVTec real** (≈5–10 min):
+3. **Ejecución de referencia con MVTec real, en Codespaces** (≈5–10 min). Hazla en el mismo entorno que usarán los alumnos, para que sus resultados coincidan con los tuyos. En tu portátil Windows ARM, el mismo código da otros números (AUROC 0,966 frente a 0,919) porque la plataforma redondea distinto:
    ```bash
    dvc add data/raw/bottle && dvc remote add -d almacen ../dvc-almacen && dvc push
    dvc repro

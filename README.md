@@ -19,11 +19,18 @@ datos (DVC) ─► entrenamiento (MLflow) ─► registro (alias) ─► quality
 
 ## 2. Conseguir los datos
 
-MVTec AD se descarga desde la [web oficial](https://www.mvtec.com/company/research/datasets/mvtec-ad/downloads), aceptando su licencia. Basta con la clase **bottle** (`bottle.tar.xz`).
+Usamos la clase **bottle** de MVTec AD (unos 150 MB):
+
+- **Alumnos del curso:** descarga `mvtec_bottle.zip` del SharePoint del curso.
+- **Fuera del curso:** descarga `bottle.tar.xz` de la [web oficial de MVTec](https://www.mvtec.com/company/research/datasets/mvtec-ad/downloads), aceptando su licencia.
+
+Copia el fichero a la carpeta del proyecto y ejecuta:
 
 ```bash
-python scripts/descargar_mvtec.py --archivo ruta/a/bottle.tar.xz     # -> data/raw/bottle/
+python scripts/descargar_mvtec.py --archivo mvtec_bottle.zip     # o bottle.tar.xz  ->  data/raw/bottle/
 ```
+
+En Codespaces, sube el fichero arrastrándolo desde tu ordenador al explorador de VS Code (ver [docs/codespaces.md](docs/codespaces.md)).
 
 > **Licencia:** MVTec AD es **CC BY-NC-SA 4.0**. Puedes usarla para docencia e investigación, pero **no** con fines comerciales.
 
