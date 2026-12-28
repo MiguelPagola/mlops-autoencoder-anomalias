@@ -74,7 +74,7 @@ def scan_mvtec(raw_dir: str | Path, category: str) -> tuple[list[Path], list[dic
         raise FileNotFoundError(
             f"No encuentro {root}/train/good. Descarga la clase '{category}' de MVTec AD "
             "(scripts/descargar_mvtec.py) o genera datos sintéticos "
-            "(scripts/generar_datos_sinteticos.py)."
+            "(python -m aeops.synthetic --out data/raw --category <clase>)."
         )
     train_good = _images_in(root / "train" / "good")
     test_items = []
@@ -115,6 +115,9 @@ def prepare(params: dict) -> dict:
 
     d = params["data"]
     seed = params["seed"]
+    # La partición val/test puede fijarse aparte (data.test_seed): así, al repetir un
+    # experimento con varias semillas, cambia train/val_normal pero el test es siempre el mismo.
+    test_seed = d.get("test_seed", seed)
     train_good, test_items = scan_mvtec(d["raw_dir"], d["category"])
 
     train_paths, val_normal_paths = train_test_split(
@@ -122,7 +125,7 @@ def prepare(params: dict) -> dict:
     )
     defects = [it["defect"] for it in test_items]
     val_items, test_items_final = train_test_split(
-        test_items, train_size=d["val_fraction"], random_state=seed, stratify=defects
+        test_items, train_size=d["val_fraction"], random_state=test_seed, stratify=defects
     )
 
     as_items = lambda paths: [{"path": p, "defect": "good", "label": 0} for p in paths]  # noqa: E731

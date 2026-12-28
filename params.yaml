@@ -13,6 +13,7 @@ data:
   image_size: 128             # las imágenes se redimensionan a image_size x image_size
   val_normal_fraction: 0.15   # parte de train/good reservada (early stopping + umbral por percentil)
   val_fraction: 0.5           # parte del test oficial usada como validación (umbral F1)
+  test_seed: 42               # semilla de la partición val/test: fija aunque cambie `seed` (estudio con varias semillas)
 
 model:
   base_filters: 32            # filtros de la primera capa; se duplican en cada bloque

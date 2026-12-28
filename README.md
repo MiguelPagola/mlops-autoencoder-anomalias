@@ -1,6 +1,6 @@
 # MLOps en la práctica: del script al modelo en producción
 
-Clase práctica de MLOps (2 h). Partimos de un script que entrena un **autoencoder convolucional** (TensorFlow/Keras) para detectar piezas defectuosas en imágenes de **MVTec AD** (clase `bottle`) y lo convertimos, bloque a bloque, en un sistema reproducible, trazable, desplegable y monitorizado.
+Curso práctico de MLOps (dos sesiones de 2 h). Partimos de un script que entrena un **autoencoder convolucional** (TensorFlow/Keras) para detectar piezas defectuosas en imágenes de **MVTec AD** (clase `bottle`) y lo convertimos, bloque a bloque, en un sistema reproducible, trazable, desplegable y monitorizado.
 
 ```
 datos (DVC) ─► entrenamiento (MLflow) ─► registro (alias) ─► quality gate (CI) ─► API (FastAPI/Docker) ─► monitorización (deriva)
@@ -9,6 +9,19 @@ datos (DVC) ─► entrenamiento (MLflow) ─► registro (alias) ─► quality
 ```
 
 **Idea del modelo:** el autoencoder solo ve botellas buenas, así que aprende a reconstruir botellas buenas. Donde hay un defecto la reconstrucción falla: el *mapa de error* marca la zona y su máximo es la *puntuación de anomalía*.
+
+## Empieza aquí
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/MiguelPagola/mlops-autoencoder-anomalias)
+
+1. **Haz un fork** de este repositorio (botón *Fork*, arriba a la derecha) y crea un Codespace en tu fork: *Code → Codespaces → Create codespace on main*. Así podrás guardar tus cambios con `git push` y ver tu propia integración continua en *Actions*. El botón de arriba abre un Codespace sobre este repositorio: sirve para echar un vistazo, pero no para guardar tu trabajo.
+2. Espera a que termine la instalación (3–5 minutos la primera vez) y comprueba que todo funciona con `pytest -q`.
+3. Descarga `mvtec_bottle.zip` del SharePoint del curso, arrástralo al explorador de archivos de VS Code y ejecuta `python scripts/descargar_mvtec.py --archivo mvtec_bottle.zip`.
+4. Sigue la **guía del curso**: [docs/Guia_MLOps.pdf](docs/Guia_MLOps.pdf) (también en Word: [docs/Guia_MLOps.docx](docs/Guia_MLOps.docx)).
+
+Cada bloque de la clase tiene una etiqueta de Git (`bloque-0` … `bloque-6`) para ver el código tal y como queda en ese punto, por ejemplo `git checkout bloque-2`. Para volver a la versión final: `git switch main`.
+
+> **Cuota de Codespaces.** El Codespace se paga con la cuota gratuita de tu cuenta de GitHub: 120 horas-núcleo y 15 GB al mes. Este proyecto usa una máquina de 4 núcleos, así que tienes unas 30 horas al mes. **Detén el Codespace** cuando termines cada sesión y **bórralo** al acabar el curso, desde <https://github.com/codespaces>.
 
 ## 1. Preparar el entorno (elige una opción)
 
@@ -51,6 +64,7 @@ src/aeops/
   scoring.py                mapas de anomalía y puntuaciones
   train.py  evaluate.py     etapas del pipeline (registran todo en MLflow)
   sweep.py                  barrido de hiperparámetros
+  estudio.py                estudio de arquitecturas con varias semillas (fase de investigación)
   pyfunc_model.py           el modelo desplegable: keras + preprocesado + puntuación + umbral
   register.py  promote.py   registro de modelos, quality gate automático y rollback
   quality.py                comprobación de mínimos (la usa la CI)
@@ -99,6 +113,13 @@ python -m aeops.train && python -m aeops.evaluate                # un run con pa
 python -m aeops.sweep --grid train.loss=mse,mse_ssim model.latent_dim=32,128 --epochs 20
 ```
 En la interfaz: experimento `autoencoder-bottle` → selecciona los runs del barrido → **Compare**. Cada run guarda el commit de Git y la huella de los datos (`data_fingerprint`).
+
+**Caso práctico: fase de investigación con varias semillas.** Compara tres tamaños del espacio latente entrenando cada uno con 10 semillas. La semilla cambia la partición train/val_normal y la inicialización; el test queda fijo (`data.test_seed`). Los runs se agrupan en MLflow (experimento `estudio-latente`): un run padre por arquitectura y un hijo por semilla.
+```bash
+python -m aeops.estudio --latent 32 128 512 --seeds 10           # 30 entrenamientos (~3 h con 2 núcleos)
+python -m aeops.estudio --latent 32 128 --seeds 3 --epochs 20    # versión corta para clase (~10 min)
+python -m aeops.estudio --resumen                                # tabla, figura y comparación pareada
+```
 
 ### Bloque 3 · Versionado de datos y registro de modelos
 ```bash
