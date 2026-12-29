@@ -52,6 +52,7 @@ La primera construcción tarda unos minutos, porque descarga la imagen base y Te
 
 | Síntoma | Solución |
 |---|---|
+| El Codespace arranca en *recovery mode* | Tu copia tiene una configuración antigua del contenedor. En tu fork pulsa **Sync fork**, borra el Codespace y crea uno nuevo. |
 | `ModuleNotFoundError: aeops` | `pip install --user -e . --no-deps` |
 | El Codespace no arranca con 4 núcleos | Cambia `"cpus": 4` por `2` en `.devcontainer/devcontainer.json` y *Rebuild Container*. Entrenará más despacio. |
 | MLflow: "Invalid Host header" | Arráncalo con `python scripts/mlflow_ui.py`, no con `mlflow ui`. |
