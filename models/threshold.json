@@ -5,6 +5,6 @@
     "smoothing_sigma": 4.0,
     "reduction": "p99"
   },
-  "threshold": 0.0058,
+  "threshold": 0.0063,
   "threshold_method": "f1_val"
 }

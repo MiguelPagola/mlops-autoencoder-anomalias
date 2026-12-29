@@ -10,8 +10,8 @@ stages:
       nfiles: 357
     - path: src/aeops/data.py
       hash: md5
-      md5: ab371aa14321be30c5423302c725eda4
-      size: 7151
+      md5: 03db4a09b465b55e27273bb3e41b7241
+      size: 7406
     params:
       params.yaml:
         data:
@@ -21,20 +21,21 @@ stages:
           image_size: 128
           val_normal_fraction: 0.15
           val_fraction: 0.5
+          test_seed: 42
         seed: 42
     outs:
     - path: data/processed
       hash: md5
-      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
-      size: 62241494
+      md5: d7ab25f33e266a96f2dac9d71fab8d78.dir
+      size: 62241177
       nfiles: 5
   train:
     cmd: python -m aeops.train
     deps:
     - path: data/processed
       hash: md5
-      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
-      size: 62241494
+      md5: d7ab25f33e266a96f2dac9d71fab8d78.dir
+      size: 62241177
       nfiles: 5
     - path: src/aeops/model.py
       hash: md5
@@ -63,28 +64,28 @@ stages:
     outs:
     - path: models/autoencoder.keras
       hash: md5
-      md5: ec24fa041f33443de34a049e456ad9a0
-      size: 67375499
+      md5: 28f4d96fabbfb8a707b41c1f785a73c5
+      size: 67375539
     - path: models/run_id.txt
       hash: md5
-      md5: df54daaaa6b7641ac055305e40d820ce
+      md5: df908dd0e18758fce1dc0af95bdd4fc4
       size: 32
     - path: models/train_summary.json
       hash: md5
-      md5: 5b418c60f5f83026e7d2aff2782a1355
-      size: 165
+      md5: 403eba7d35d75094580ad1a96ec0bee5
+      size: 159
   evaluate:
     cmd: python -m aeops.evaluate
     deps:
     - path: data/processed
       hash: md5
-      md5: 7f2c7eba05f9233617ac7aea2b1a9306.dir
-      size: 62241494
+      md5: d7ab25f33e266a96f2dac9d71fab8d78.dir
+      size: 62241177
       nfiles: 5
     - path: models/autoencoder.keras
       hash: md5
-      md5: ec24fa041f33443de34a049e456ad9a0
-      size: 67375499
+      md5: 28f4d96fabbfb8a707b41c1f785a73c5
+      size: 67375539
     - path: src/aeops/evaluate.py
       hash: md5
       md5: eef175ff576a73084a397959ab036e00
@@ -105,18 +106,18 @@ stages:
     outs:
     - path: models/reference.json
       hash: md5
-      md5: b9bdd00ff0d05db5d7d7f784ee1aac7a
-      size: 2780
+      md5: 25ab34e12c8fe4b35c0628a095d59c02
+      size: 2775
     - path: models/threshold.json
       hash: md5
-      md5: dbcc550183db5a8490a75461e881aac7
-      size: 173
+      md5: cf017c48d72673dd9474f8593c5087cd
+      size: 164
     - path: reports/figures
       hash: md5
-      md5: 7c142bc920c4c0f078c49aeb6c7d335a.dir
-      size: 682070
+      md5: 0b987372611de02af02671fbcfe8c0fe.dir
+      size: 708779
       nfiles: 3
     - path: reports/metrics.json
       hash: md5
-      md5: fbd2ab2b61fe1f11ae2b17bb25bc7a33
-      size: 219
+      md5: 0ed9ec23cd1eb0f18fcab6e8f520f545
+      size: 215

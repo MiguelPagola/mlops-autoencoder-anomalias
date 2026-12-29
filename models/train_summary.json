@@ -1,6 +1,6 @@
 {
-  "run_id": "3479b7b112b44c6e9a50b1bad921ad91",
+  "run_id": "9e6bce82baac47a187e3c10e6dacfe12",
   "epochs_trained": 100,
-  "best_val_loss": 0.02241012640297413,
-  "model_path": "models\\autoencoder.keras"
+  "best_val_loss": 0.02961808629333973,
+  "model_path": "models/autoencoder.keras"
 }
