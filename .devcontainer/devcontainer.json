@@ -16,7 +16,7 @@
   },
 
   // Se ejecuta una vez al crear el Codespace (tarda unos minutos: instala TensorFlow, MLflow, DVC...)
-  "postCreateCommand": "pip3 install --user -r requirements.txt && pip3 install --user -e . --no-deps",
+    "postCreateCommand": "git fetch --unshallow --tags || true; pip3 install --user -r requirements.txt && pip3 install --user -e . --no-deps",
 
   "containerEnv": {
     "TF_CPP_MIN_LOG_LEVEL": "2",
