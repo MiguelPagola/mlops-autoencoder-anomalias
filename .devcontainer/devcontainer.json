@@ -2,7 +2,7 @@
 // GitHub -> Code -> Codespaces -> Create codespace on main
 {
   "name": "MLOps · autoencoder (TensorFlow + MLflow + DVC)",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "build": { "dockerfile": "Dockerfile" },
 
   // Docker dentro del Codespace (bloque 5: empaquetar la API en un contenedor)
   "features": {
